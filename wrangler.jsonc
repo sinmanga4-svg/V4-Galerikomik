@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "voratoon",
+  "name": "v4-galerikomik",
   "main": ".open-next/worker.js",
   "compatibility_date": "2024-12-30",
   "compatibility_flags": [
@@ -14,20 +14,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "voratoon"
-    }
-  ],
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "voratoon-db",
-      "database_id": "87e54341-d0ca-48e2-bc02-c4c3f9a79f26"
-    }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "AVATARS_BUCKET",
-      "bucket_name": "voratoon-storage"
+      "service": "v4-galerikomik"
     }
   ]
 }
