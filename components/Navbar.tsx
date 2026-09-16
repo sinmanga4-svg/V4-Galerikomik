@@ -3,15 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, Flame, Zap, Compass, Crown, Bookmark, Moon, Sun } from 'lucide-react';
-import SearchModal from './SearchModal';
+import { Flame, Zap, Compass, Crown, Bookmark, Moon, Sun } from 'lucide-react';
+import NavbarSearch from './NavbarSearch';
 import { useTheme } from './ThemeProvider';
 
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
 
   useEffect(() => {
@@ -30,17 +29,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Keyboard shortcut Ctrl+K to open search
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIsSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+
 
   const navLinks = [
     { href: '/', label: 'Home', icon: Flame },
@@ -163,28 +152,8 @@ export default function Navbar() {
               flexShrink: 0,
             }}
           >
-            {/* Search Button */}
-            <button
-              onClick={() => setIsSearchOpen(true)}
-              title="Cari series (Ctrl/Cmd+K)"
-              className="action-icon-btn"
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                background: 'var(--app-surface-subtle)',
-                border: '1px solid var(--app-border)',
-                color: 'var(--app-text-muted)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                flexShrink: 0,
-                padding: 0,
-              }}
-            >
-              <Search size={17} />
-            </button>
+            {/* Inline Responsive Search */}
+            <NavbarSearch />
 
             {/* Theme Toggle Button */}
             <button
@@ -211,9 +180,6 @@ export default function Navbar() {
           </div>
         </div>
       </header>
-
-      {/* Search Modal */}
-      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
 
       <style jsx global>{`
