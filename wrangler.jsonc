@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "voratoon",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2024-12-30",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "voratoon"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "voratoon-db",
+      "database_id": "87e54341-d0ca-48e2-bc02-c4c3f9a79f26"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AVATARS_BUCKET",
+      "bucket_name": "voratoon-storage"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAEqHyiQi_1AE7SkU",
+    "TURNSTILE_SECRET_KEY": "0x4AAAAAAEqHyk8IhHOqSMkYwbWGdil0jrE",
+    "NEXT_PUBLIC_SITE_URL": "https://voratoon.web.id",
+    "GOOGLE_CLIENT_ID": "909663359699-503eip8f0ijdmna69od5h4cm8mc7tmrc.apps.googleusercontent.com",
+    "GOOGLE_CLIENT_SECRET": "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",
+    "RESEND_API_KEY": "re_jmVUtBLi_6yHei9ZqNrULia27pGtcgrQ7",
+    "RESEND_FROM_EMAIL": "VoraToon <noreply@voratoon.web.id>"
+  }
+}

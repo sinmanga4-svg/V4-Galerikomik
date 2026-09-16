@@ -1,0 +1,85 @@
+# Dependencies
+/node_modules
+package-lock.json
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Next.js Build & Cache
+/.next/
+.open-next/
+.wrangler/
+/out/
+/build
+/dist
+
+# Production build artifacts
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment Variables & Secrets (Jangan pernah commit API keys/tokens)
+.env
+.env*.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Editor & IDE files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS generated files (Windows / Mac)
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Vercel & Cloudflare / Miniflare Cache
+.vercel
+.cloudflare
+.mf
+
+# Local Database & SQLite / D1 state
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db-journal
+*.backup.sql
+
+# Scratch & Temporary Testing Scripts
+scratch*
+scratch_*
+temp_*
+*.tmp
+
+# SSL & Security Keys / Certificates
+*.pem
+*.key
+*.cert
+*.crt
+
+# Testing & Coverage
+/coverage
+*.lcov
+.nyc_output
+.eslintcache
