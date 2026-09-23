@@ -70,7 +70,7 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
     if (chapters && chapters.length > 0) {
       for (const ch of chapters) {
         const chAny = ch as any;
-        const v = parseFloat(String(ch.views?.total || ch.data?.totalViews || chAny.views?.total || chAny.totalViews || '0'));
+        const v = parseFloat(String(typeof ch.views === 'object' ? ch.views?.total : (ch.views || ch.data?.totalViews || chAny.totalViews || '0')));
         if (!isNaN(v)) sum += v;
       }
     }
@@ -201,21 +201,23 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
     return chapters.map((ch) => {
       const chAny = ch as any;
       const chIdx = String(ch.chapterIndex ?? ch.data?.index ?? ch.data?.slug ?? '1');
-      const chViews = ch.views?.total ?? ch.data?.totalViews ?? chAny.views?.total ?? chAny.totalViews ?? '0';
-      const chDate = ch.createdAt || ch.updatedAt || '';
+      const chViews = typeof ch.views === 'object' ? (ch.views?.total ?? '0') : (ch.views ?? ch.data?.totalViews ?? chAny.totalViews ?? '0');
+      const chDate = ch.release_date || ch.createdAt || ch.updatedAt || '';
       const isRead = readChapters.includes(chIdx);
+      const chThumbnail = ch.thumbnail || ch.data?.thumbnail || coverImage || '';
 
       return {
         id: ch.id,
         chapter: chIdx,
-        title: ch.data?.title || '',
+        title: ch.data?.title || ch.title || '',
+        thumbnail: chThumbnail,
         views: formatNumber(chViews),
         date: formatDate(chDate),
         isRead,
         href: `/series/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(chIdx)}`,
       };
     });
-  }, [chapters, readChapters, slug]);
+  }, [chapters, readChapters, slug, coverImage]);
 
   // Filter & sort chapters
   const filteredChapters = useMemo(() => {
@@ -709,9 +711,33 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
                         href={ch.href}
                         className={`chapter-item${ch.isRead ? ' is-read' : ''}`}
                       >
-                        <span className="chapter-title">
-                          Chapter {ch.chapter}
-                        </span>
+                        <div className="chapter-left">
+                          {ch.thumbnail && (
+                            <div className="chapter-thumb-wrapper">
+                              <img
+                                src={ch.thumbnail}
+                                alt={`Thumb Chapter ${ch.chapter}`}
+                                className="chapter-thumb-img"
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = coverImage || '/og-thumb.jpg';
+                                }}
+                              />
+                            </div>
+                          )}
+                          <div className="chapter-main-info">
+                            <span className="chapter-title">
+                              Chapter {ch.chapter}
+                            </span>
+                            {ch.title && ch.title !== `Chapter ${ch.chapter}` && (
+                              <span className="chapter-subtitle">
+                                {ch.title.replace(`Chapter ${ch.chapter}`, '').replace(/^[:\s-]+/, '')}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
                         <span className="chapter-meta">
                           <span className="chapter-views">
                             <img
@@ -724,19 +750,6 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
                           <span className="chapter-date" suppressHydrationWarning>
                             {ch.date}
                           </span>
-                          <button
-                            type="button"
-                            className="chapter-download-action-btn"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              handleDownloadChapter(ch.chapter);
-                            }}
-                            title={`Download Chapter ${ch.chapter} (PDF)`}
-                            aria-label={`Download Chapter ${ch.chapter} PDF`}
-                          >
-                            <FileDown size={14} />
-                          </button>
                         </span>
                       </Link>
                     </li>
@@ -1583,7 +1596,8 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
           border-bottom: 1px solid var(--border-color);
           display: flex;
           justify-content: space-between;
-          padding: 18px 20px;
+          padding: 12px 18px;
+          gap: 14px;
           transition: background-color 0.15s ease;
         }
 
@@ -1591,10 +1605,58 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
           background-color: rgba(255, 127, 0, 0.08);
         }
 
+        .series-detail-screen .chapter-left {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+          flex: 1;
+        }
+
+        .series-detail-screen .chapter-thumb-wrapper {
+          position: relative;
+          width: 76px;
+          height: 48px;
+          border-radius: 6px;
+          overflow: hidden;
+          background-color: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          flex-shrink: 0;
+        }
+
+        .series-detail-screen .chapter-thumb-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 0.25s ease;
+        }
+
+        .series-detail-screen .chapter-item:hover .chapter-thumb-img {
+          transform: scale(1.08);
+        }
+
+        .series-detail-screen .chapter-main-info {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          min-width: 0;
+        }
+
         .series-detail-screen .chapter-title {
           color: #fff;
-          font-size: 15px;
-          font-weight: 500;
+          font-size: 14.5px;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .series-detail-screen .chapter-subtitle {
+          font-size: 12px;
+          color: var(--text-muted);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
         .series-detail-screen .chapter-item.is-read .chapter-title {
@@ -1604,7 +1666,8 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
         .series-detail-screen .chapter-meta {
           align-items: center;
           display: flex;
-          gap: 15px;
+          gap: 14px;
+          flex-shrink: 0;
         }
 
         .series-detail-screen .chapter-date,

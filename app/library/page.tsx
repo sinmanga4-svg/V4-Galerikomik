@@ -54,7 +54,7 @@ export default function LibraryPage() {
       e.preventDefault();
       e.stopPropagation();
     }
-    const updated = history.filter((h) => h.seriesSlug !== seriesSlug);
+    const updated = history.filter((h) => (h.seriesSlug || h.slug) !== seriesSlug);
     setHistory(updated);
     localStorage.setItem('galeri_history', JSON.stringify(updated));
   };
@@ -274,57 +274,60 @@ export default function LibraryPage() {
         <>
           {filteredHistory.length > 0 ? (
             <div className="library-history-list">
-              {filteredHistory.map((item) => (
-                <div key={item.seriesSlug} className="library-history-item">
-                  <div className="history-left-wrap">
-                    <Link
-                      href={`/series/${encodeURIComponent(item.seriesSlug)}`}
-                      className="history-cover-wrap"
-                    >
-                      <img
-                        src={item.coverImage || 'https://placehold.co/120x160/111827/ff7f00?text=Cover'}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        className="history-cover-img"
-                      />
-                    </Link>
-
-                    <div className="history-info-box">
+              {filteredHistory.map((item) => {
+                const itemSlug = item.seriesSlug || item.slug || String(item.id);
+                return (
+                  <div key={itemSlug} className="library-history-item">
+                    <div className="history-left-wrap">
                       <Link
-                        href={`/series/${encodeURIComponent(item.seriesSlug)}`}
-                        className="history-title"
+                        href={`/series/${encodeURIComponent(itemSlug)}`}
+                        className="history-cover-wrap"
                       >
-                        {item.title}
+                        <img
+                          src={item.coverImage || 'https://placehold.co/120x160/111827/ff7f00?text=Cover'}
+                          alt={item.title}
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          className="history-cover-img"
+                        />
                       </Link>
 
-                      <div className="history-chapter-badge">
-                        <span>Terakhir Dibaca:</span>
-                        <strong className="chapter-highlight">Chapter {item.chapterIndex}</strong>
+                      <div className="history-info-box">
+                        <Link
+                          href={`/series/${encodeURIComponent(itemSlug)}`}
+                          className="history-title"
+                        >
+                          {item.title}
+                        </Link>
+
+                        <div className="history-chapter-badge">
+                          <span>Terakhir Dibaca:</span>
+                          <strong className="chapter-highlight">Chapter {item.chapterIndex}</strong>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="history-actions-row">
-                    <Link
-                      href={`/series/${encodeURIComponent(item.seriesSlug)}/chapter/${encodeURIComponent(String(item.chapterIndex))}`}
-                      className="history-continue-btn"
-                    >
-                      <BookOpen size={15} />
-                      <span>Lanjut Baca</span>
-                    </Link>
+                    <div className="history-actions-row">
+                      <Link
+                        href={`/series/${encodeURIComponent(itemSlug)}/chapter/${encodeURIComponent(String(item.chapterIndex))}`}
+                        className="history-continue-btn"
+                      >
+                        <BookOpen size={15} />
+                        <span>Lanjut Baca</span>
+                      </Link>
 
-                    <button
-                      type="button"
-                      onClick={(e) => removeHistoryItem(item.seriesSlug, e)}
-                      className="history-delete-single-btn"
-                      title="Hapus dari riwayat"
-                    >
-                      <Trash2 size={15} />
-                    </button>
+                      <button
+                        type="button"
+                        onClick={(e) => removeHistoryItem(itemSlug, e)}
+                        className="history-delete-single-btn"
+                        title="Hapus dari riwayat"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="library-empty-state">

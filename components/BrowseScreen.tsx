@@ -118,17 +118,19 @@ export default function BrowseScreen({ initialSeries, genres, meta }: BrowseScre
 
   // Genre selection handler (multi-select)
   const selectedGenres = new Set(
-    currentGenreIds ? currentGenreIds.split(',').map((id) => Number(id.trim())) : []
+    currentGenreIds ? currentGenreIds.split(',').map((id) => String(id.trim())) : []
   );
 
-  const toggleGenre = (genreId: number) => {
+  const toggleGenre = (genreId?: number | string) => {
+    if (!genreId) return;
+    const strId = String(genreId);
     const nextSet = new Set(selectedGenres);
-    if (nextSet.has(genreId)) {
-      nextSet.delete(genreId);
+    if (nextSet.has(strId)) {
+      nextSet.delete(strId);
     } else {
-      nextSet.add(genreId);
+      nextSet.add(strId);
     }
-    const val = nextSet.size > 0 ? Array.from(nextSet).sort((a, b) => a - b).join(',') : null;
+    const val = nextSet.size > 0 ? Array.from(nextSet).join(',') : null;
     updateFilter({ genreIds: val });
   };
 
@@ -417,9 +419,9 @@ export default function BrowseScreen({ initialSeries, genres, meta }: BrowseScre
                     )
                     .map((g) => (
                       <button
-                        key={g.id}
-                        className={`genre-box ${selectedGenres.has(g.id) ? 'active' : ''}`}
-                        onClick={() => toggleGenre(g.id)}
+                        key={g.id || g.name}
+                        className={`genre-box ${selectedGenres.has(String(g.id || g.slug || g.name)) ? 'active' : ''}`}
+                        onClick={() => toggleGenre(g.id || g.slug || g.name)}
                         type="button"
                       >
                         <span className="custom-checkbox">
@@ -661,9 +663,9 @@ export default function BrowseScreen({ initialSeries, genres, meta }: BrowseScre
                       )
                       .map((g) => (
                         <button
-                          key={g.id}
-                          className={`genre-box ${selectedGenres.has(g.id) ? 'active' : ''}`}
-                          onClick={() => toggleGenre(g.id)}
+                          key={g.id || g.name}
+                          className={`genre-box ${selectedGenres.has(String(g.id || g.slug || g.name)) ? 'active' : ''}`}
+                          onClick={() => toggleGenre(g.id || g.slug || g.name)}
                           type="button"
                         >
                           <span className="custom-checkbox">

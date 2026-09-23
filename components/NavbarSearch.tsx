@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, X, Loader2, Star, BookOpen, ArrowRight } from 'lucide-react';
 import { Series } from '@/lib/types';
+import { normalizeManga } from '@/lib/api';
 import { useTheme } from './ThemeProvider';
 
 export default function NavbarSearch() {
@@ -31,9 +32,10 @@ export default function NavbarSearch() {
     setIsLoading(true);
     const handler = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/voratoon/series?title=${encodeURIComponent(query.trim())}&take=6`);
+        const res = await fetch(`/api/shinigami/search/${encodeURIComponent(query.trim())}`);
         const data = await res.json();
-        setResults(data?.data || []);
+        const rawItems = Array.isArray(data?.data) ? data.data : [];
+        setResults(rawItems.slice(0, 6).map(normalizeManga));
       } catch (err) {
         console.error('Error fetching search suggestions:', err);
       } finally {

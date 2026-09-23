@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-
-const VORATOON_BASE = 'https://api.voratoon.com';
-
+const SHINIGAMI_BASE = 'https://www.sankavollerei.web.id/comic/shinigami';
 
 export async function GET(
   request: NextRequest,
@@ -11,7 +9,7 @@ export async function GET(
   try {
     const subPath = params.path ? params.path.join('/') : '';
     const { search } = new URL(request.url);
-    const targetUrl = `${VORATOON_BASE}/${subPath}${search}`;
+    const targetUrl = `${SHINIGAMI_BASE}/${subPath}${search}`;
 
     const res = await fetch(targetUrl, {
       cache: 'no-store',
@@ -23,7 +21,7 @@ export async function GET(
 
     if (!res.ok) {
       return NextResponse.json(
-        { error: `Voratoon API responded with status ${res.status}` },
+        { error: `Shinigami API responded with status ${res.status}` },
         { status: res.status }
       );
     }
@@ -36,7 +34,7 @@ export async function GET(
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err?.message || 'Internal Server Error fetching from Voratoon' },
+      { error: err?.message || 'Internal Server Error fetching from Shinigami API' },
       { status: 500 }
     );
   }
