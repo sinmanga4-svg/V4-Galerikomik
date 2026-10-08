@@ -1,24 +1,21 @@
 import { Series, SeriesListResponse, Genre, Chapter } from './types';
+import { safeFetchShinigami } from './ratelimit';
 
 const DIRECT_BASE = 'https://www.sankavollerei.web.id/comic/shinigami';
 
-function getBaseUrl(): string {
-  if (typeof window === 'undefined') {
-    return DIRECT_BASE;
-  }
-  return '/api/shinigami';
-}
-
 export async function fetchFromShinigami<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  const base = getBaseUrl();
-  const url = `${base}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
 
+  if (typeof window === 'undefined') {
+    const directUrl = `${DIRECT_BASE}${cleanEndpoint}`;
+    return safeFetchShinigami<T>(directUrl);
+  }
+
+  const url = `/api/shinigami${cleanEndpoint}`;
   const res = await fetch(url, {
-    cache: 'no-store',
     ...options,
     headers: {
       'Accept': 'application/json, text/plain, */*',
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       ...(options?.headers || {}),
     },
   });

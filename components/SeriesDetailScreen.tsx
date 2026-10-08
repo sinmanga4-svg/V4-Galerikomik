@@ -1597,7 +1597,7 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
           display: flex;
           justify-content: space-between;
           padding: 12px 18px;
-          gap: 14px;
+          gap: 12px;
           transition: background-color 0.15s ease;
         }
 
@@ -1615,8 +1615,8 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
 
         .series-detail-screen .chapter-thumb-wrapper {
           position: relative;
-          width: 76px;
-          height: 48px;
+          width: 68px;
+          height: 44px;
           border-radius: 6px;
           overflow: hidden;
           background-color: rgba(255, 255, 255, 0.05);
@@ -1640,19 +1640,19 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
           flex-direction: column;
           gap: 2px;
           min-width: 0;
+          flex: 1;
         }
 
         .series-detail-screen .chapter-title {
           color: #fff;
           font-size: 14.5px;
-          font-weight: 600;
+          font-weight: 700;
           white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          overflow: visible;
         }
 
         .series-detail-screen .chapter-subtitle {
-          font-size: 12px;
+          font-size: 11.5px;
           color: var(--text-muted);
           white-space: nowrap;
           overflow: hidden;
@@ -1666,14 +1666,15 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
         .series-detail-screen .chapter-meta {
           align-items: center;
           display: flex;
-          gap: 14px;
+          gap: 12px;
           flex-shrink: 0;
         }
 
         .series-detail-screen .chapter-date,
         .series-detail-screen .chapter-views {
           color: var(--text-muted);
-          font-size: 13px;
+          font-size: 12.5px;
+          white-space: nowrap;
         }
 
         .series-detail-screen .chapter-views {
@@ -1689,7 +1690,8 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
 
         .series-detail-screen .chapter-date {
           text-align: right;
-          width: 90px;
+          width: auto;
+          min-width: 70px;
         }
 
         .series-detail-screen .chapter-download-action-btn {
@@ -2036,6 +2038,41 @@ export default function SeriesDetailScreen({ series, chapters, slug }: SeriesDet
             max-height: calc(100dvh - env(safe-area-inset-top));
             max-width: none;
             padding-bottom: env(safe-area-inset-bottom);
+          }
+
+          .series-detail-screen .chapter-item {
+            padding: 10px 14px;
+            gap: 10px;
+          }
+
+          .series-detail-screen .chapter-thumb-wrapper {
+            width: 56px;
+            height: 38px;
+            border-radius: 5px;
+          }
+
+          .series-detail-screen .chapter-left {
+            gap: 10px;
+          }
+
+          .series-detail-screen .chapter-title {
+            font-size: 13.5px;
+          }
+
+          .series-detail-screen .chapter-meta {
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+          }
+
+          .series-detail-screen .chapter-date {
+            font-size: 11px;
+            min-width: unset;
+            width: auto;
+          }
+
+          .series-detail-screen .chapter-views {
+            font-size: 11px;
           }
         }
 

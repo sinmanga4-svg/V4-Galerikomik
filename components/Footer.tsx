@@ -3,238 +3,174 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronUp } from 'lucide-react';
-import { useTheme } from '@/components/ThemeProvider';
 import Histats from '@/components/Histats';
 
 export default function Footer() {
   const pathname = usePathname();
-  const { theme } = useTheme();
 
   // On chapter reader, render only hidden tracking so reader has maximum focus
   if (pathname && (pathname.includes('/chapter/') || pathname.startsWith('/reader'))) {
     return <Histats />;
   }
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <footer className="simple-site-footer">
+    <footer className="komiku-footer">
       {/* Hidden Histats analytics tracker */}
       <Histats />
 
-      <div className="simple-footer-container">
-        {/* Top: Brand & Quick Links */}
-        <div className="simple-footer-top">
-          <div className="simple-footer-brand">
-            <Link href="/" className="simple-footer-logo-link" aria-label="GaleriKomik Beranda">
-              <img
-                src={theme === 'light' ? '/logo/logo-light.png' : '/logo/logo-dark.png'}
-                alt="GaleriKomik"
-                className="simple-footer-logo-img"
-              />
-            </Link>
-            <p className="simple-footer-desc">
-              Platform baca manga, manhwa, dan manhua subtitle Indonesia dengan pembaruan harian terlengkap.
-            </p>
-          </div>
-
-          <nav className="simple-footer-nav" aria-label="Navigasi Footer">
-            <Link href="/" className="simple-footer-link">Beranda</Link>
-            <Link href="/updates" className="simple-footer-link">Update</Link>
-            <Link href="/browse" className="simple-footer-link">Browse</Link>
-            <Link href="/ranking" className="simple-footer-link">Ranking</Link>
-            <Link href="/library" className="simple-footer-link">Library</Link>
-          </nav>
+      <div className="komiku-footer-container">
+        {/* Top: Square App Logo */}
+        <div className="komiku-footer-logo-wrap">
+          <Link href="/" aria-label="GaleriKomik Beranda" className="komiku-footer-logo-link">
+            <img
+              src="/logo/galerikomik-icon-512.png"
+              alt="GaleriKomik"
+              className="komiku-footer-logo-img"
+            />
+          </Link>
         </div>
 
-        {/* Divider */}
-        <div className="simple-footer-divider" />
-
-        {/* Bottom: Copyright & Back to Top */}
-        <div className="simple-footer-bottom">
-          <p className="simple-footer-copy">
-            © {new Date().getFullYear()} <strong>GaleriKomik</strong>. Seluruh komik dan ilustrasi adalah hak cipta dari kreator dan penerbit masing-masing.
-          </p>
-
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="simple-scroll-top-btn"
-            title="Kembali ke atas"
-            aria-label="Kembali ke atas"
-          >
-            <span>Ke Atas</span>
-            <ChevronUp size={16} />
-          </button>
+        {/* Middle: Copyright Text */}
+        <div className="komiku-footer-copyright">
+          Copyright @ Galerikomik.cyou. All right reserved.
         </div>
+
+        {/* Bottom: Links with Pipe Separator */}
+        <nav className="komiku-footer-links" aria-label="Footer Navigation">
+          <Link href="/browse" className="footer-nav-link">Baca Komik</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/browse?format=manga" className="footer-nav-link">Baca Manga</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/browse?format=manhwa" className="footer-nav-link">Baca Manhwa</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/browse?format=manhua" className="footer-nav-link">Baca Manhua</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/dmca" className="footer-nav-link">DMCA</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/tos" className="footer-nav-link">Terms of Usage</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/privacy-policy" className="footer-nav-link">Privacy Policy</Link>
+          <span className="footer-pipe">|</span>
+
+          <Link href="/contact-us" className="footer-nav-link">Contact Us</Link>
+        </nav>
       </div>
 
       <style jsx>{`
-        .simple-site-footer {
+        .komiku-footer {
           position: relative;
-          background: var(--app-surface-subtle, #0b0f19);
-          border-top: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
-          padding: 40px 0 32px;
-          margin-top: 60px;
+          background: var(--app-surface-subtle, #090d16);
+          border-top: 1px solid var(--app-border, rgba(255, 255, 255, 0.06));
+          padding: 36px 16px 36px;
+          margin-top: 48px;
           color: var(--app-text-muted, #94a3b8);
           font-family: inherit;
+          text-align: center;
         }
 
-        :global(html[data-theme='light']) .simple-site-footer {
-          background: #f8fafc;
-          border-top: 1px solid rgba(0, 0, 0, 0.08);
-          color: #64748b;
-        }
-
-        .simple-footer-container {
-          max-width: 1240px;
-          margin: 0 auto;
-          padding: 0 20px;
-        }
-
-        .simple-footer-top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 24px;
-        }
-
-        .simple-footer-brand {
-          max-width: 460px;
-        }
-
-        .simple-footer-logo-link {
-          display: inline-flex;
-          align-items: center;
-          margin-bottom: 12px;
-          text-decoration: none;
-        }
-
-        .simple-footer-logo-img {
-          height: 34px;
-          width: auto;
-          object-fit: contain;
-        }
-
-        .simple-footer-desc {
-          margin: 0;
-          font-size: 0.88rem;
-          line-height: 1.55;
-          color: var(--app-text-muted, #94a3b8);
-        }
-
-        :global(html[data-theme='light']) .simple-footer-desc {
-          color: #64748b;
-        }
-
-        .simple-footer-nav {
-          display: flex;
-          align-items: center;
-          flex-wrap: wrap;
-          gap: 20px;
-        }
-
-        .simple-footer-link {
-          color: var(--app-text, #e2e8f0);
-          text-decoration: none;
-          font-size: 0.92rem;
-          font-weight: 600;
-          transition: color 0.2s ease;
-        }
-
-        :global(html[data-theme='light']) .simple-footer-link {
-          color: #1e293b;
-        }
-
-        .simple-footer-link:hover {
-          color: #ff7f00 !important;
-        }
-
-        .simple-footer-divider {
-          height: 1px;
-          background: var(--app-border, rgba(255, 255, 255, 0.08));
-          margin: 28px 0 22px;
-        }
-
-        :global(html[data-theme='light']) .simple-footer-divider {
-          background: rgba(0, 0, 0, 0.08);
-        }
-
-        .simple-footer-bottom {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 16px;
-        }
-
-        .simple-footer-copy {
-          margin: 0;
-          font-size: 0.82rem;
-          color: var(--app-text-muted, #94a3b8);
-          line-height: 1.5;
-        }
-
-        :global(html[data-theme='light']) .simple-footer-copy {
-          color: #64748b;
-        }
-
-        .simple-footer-copy strong {
-          color: var(--app-text, #f1f5f9);
-        }
-
-        :global(html[data-theme='light']) .simple-footer-copy strong {
-          color: #0f172a;
-        }
-
-        .simple-scroll-top-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 14px;
-          border-radius: 20px;
-          background: var(--app-surface, rgba(255, 255, 255, 0.06));
-          border: 1px solid var(--app-border, rgba(255, 255, 255, 0.1));
-          color: var(--app-text, #e2e8f0);
-          font-size: 0.8rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        :global(html[data-theme='light']) .simple-scroll-top-btn {
+        :global(html[data-theme='light']) .komiku-footer {
           background: #ffffff;
-          border: 1px solid #e2e8f0;
-          color: #334155;
+          border-top: 1px solid #e2e8f0;
+          color: #64748b;
         }
 
-        .simple-scroll-top-btn:hover {
-          background: rgba(255, 127, 0, 0.15);
-          border-color: rgba(255, 127, 0, 0.4);
-          color: #ff7f00;
+        .komiku-footer-container {
+          max-width: 960px;
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 14px;
+        }
+
+        .komiku-footer-logo-wrap {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .komiku-footer-logo-link {
+          display: inline-block;
+          transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .komiku-footer-logo-link:hover {
+          transform: scale(1.06);
+          opacity: 0.95;
+        }
+
+        .komiku-footer-logo-img {
+          width: 48px;
+          height: 48px;
+          border-radius: 12px;
+          object-fit: cover;
+          box-shadow: 0 4px 12px rgba(255, 127, 0, 0.25);
+        }
+
+        .komiku-footer-copyright {
+          font-size: 0.88rem;
+          color: var(--app-text-muted, #94a3b8);
+          font-weight: 500;
+          letter-spacing: 0.2px;
+        }
+
+        :global(html[data-theme='light']) .komiku-footer-copyright {
+          color: #64748b;
+        }
+
+        .komiku-footer-links {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 8px 10px;
+          font-size: 0.86rem;
+          line-height: 1.6;
+        }
+
+        .footer-nav-link {
+          color: var(--app-text-muted, #94a3b8);
+          text-decoration: none;
+          transition: color 0.18s ease;
+        }
+
+        :global(html[data-theme='light']) .footer-nav-link {
+          color: #475569;
+        }
+
+        .footer-nav-link:hover {
+          color: #ff7f00 !important;
+          text-decoration: underline;
+        }
+
+        .footer-pipe {
+          color: rgba(255, 255, 255, 0.2);
+          user-select: none;
+        }
+
+        :global(html[data-theme='light']) .footer-pipe {
+          color: #cbd5e1;
         }
 
         @media (max-width: 768px) {
-          .simple-site-footer {
-            padding: 32px 0 90px; /* Extra bottom padding so mobile bottom nav doesn't overlap */
+          .komiku-footer {
+            padding: 30px 14px 90px; /* Extra bottom space for mobile bottom bar */
           }
 
-          .simple-footer-top {
-            flex-direction: column;
-            align-items: flex-start;
+          .komiku-footer-copyright {
+            font-size: 0.82rem;
           }
 
-          .simple-footer-nav {
-            gap: 14px;
-          }
-
-          .simple-footer-bottom {
-            flex-direction: column;
-            align-items: flex-start;
+          .komiku-footer-links {
+            font-size: 0.8rem;
+            gap: 6px 8px;
           }
         }
       `}</style>

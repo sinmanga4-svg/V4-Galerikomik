@@ -412,29 +412,51 @@ export default function NavbarSearch() {
 
         /* Mobile Expanded Inline Header Bar */
         .mobile-search-bar-inline {
-          position: absolute;
-          top: 50%;
+          position: fixed;
+          top: 0;
+          left: 0;
           right: 0;
-          transform: translateY(-50%);
-          width: calc(100vw - 32px);
-          max-width: 500px;
-          z-index: 150;
+          height: 56px;
+          padding: 8px 14px;
+          background: var(--app-header, rgba(10, 14, 23, 0.98));
+          backdrop-filter: blur(16px);
+          border-bottom: 1px solid var(--app-border, rgba(255, 255, 255, 0.08));
+          z-index: 999;
+          display: flex;
+          align-items: center;
+          animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+          from {
+            opacity: 0;
+            transform: translateY(-8px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        :global(html[data-theme='light']) .mobile-search-bar-inline {
+          background: rgba(255, 255, 255, 0.98);
+          border-bottom-color: rgba(0, 0, 0, 0.08);
         }
 
         .mobile-search-form {
           display: flex;
           align-items: center;
           gap: 10px;
-          background: #0f172a;
+          width: 100%;
+          background: var(--app-surface-subtle, rgba(255, 255, 255, 0.06));
           border: 1.5px solid #ff7f00;
-          border-radius: 24px;
-          padding: 6px 14px;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+          border-radius: 20px;
+          padding: 6px 12px;
+          box-shadow: 0 4px 16px rgba(255, 127, 0, 0.15);
         }
 
         :global(html[data-theme='light']) .mobile-search-form {
-          background: #ffffff;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+          background: #f1f5f9;
         }
 
         .mobile-search-icon {
@@ -448,7 +470,7 @@ export default function NavbarSearch() {
           outline: none;
           background: transparent;
           font-size: 0.9rem;
-          color: #f8fafc;
+          color: var(--app-text, #f8fafc);
         }
 
         :global(html[data-theme='light']) .mobile-search-input {
@@ -458,7 +480,7 @@ export default function NavbarSearch() {
         .mobile-clear-btn {
           border: none;
           background: transparent;
-          color: #94a3b8;
+          color: var(--app-text-muted, #94a3b8);
           cursor: pointer;
           display: flex;
           align-items: center;
@@ -473,6 +495,7 @@ export default function NavbarSearch() {
           font-weight: 700;
           cursor: pointer;
           padding: 2px 4px;
+          white-space: nowrap;
         }
 
         /* Dropdown Results */
@@ -487,7 +510,7 @@ export default function NavbarSearch() {
           border-radius: 14px;
           box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 127, 0, 0.1);
           overflow: hidden;
-          z-index: 200;
+          z-index: 1000;
           animation: dropIn 0.2s ease;
         }
 
@@ -673,8 +696,14 @@ export default function NavbarSearch() {
           }
 
           .search-results-dropdown {
-            width: calc(100vw - 24px);
-            right: -60px; /* Aligned properly on mobile */
+            position: fixed;
+            top: 60px;
+            left: 12px;
+            right: 12px;
+            width: auto;
+            max-width: none;
+            max-height: 70vh;
+            z-index: 1000;
           }
         }
       `}</style>

@@ -4,7 +4,6 @@ import Navbar from '@/components/Navbar';
 import MobileBottomNav from '@/components/MobileBottomNav';
 import Footer from '@/components/Footer';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { RateLimitProvider } from '@/components/RateLimitProvider';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://voratoon.web.id';
 
@@ -194,14 +193,12 @@ export default function RootLayout({
       </head>
 
       <body>
-        <RateLimitProvider>
-          <ThemeProvider>
-            <Navbar />
-            <main className="main-content">{children}</main>
-            <MobileBottomNav />
-            <Footer />
-          </ThemeProvider>
-        </RateLimitProvider>
+        <ThemeProvider>
+          <Navbar />
+          <main className="main-content">{children}</main>
+          <MobileBottomNav />
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

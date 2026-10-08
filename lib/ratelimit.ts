@@ -1,124 +1,161 @@
-// Rate Limiting System for Localhost & Hosting (Cloudflare / Edge / Node.js)
-// Rules: 30 requests / minute, 3 warnings before Permanent Ban.
+// Upstream API Caching & Rate Limiting Manager
+// Protects sankavollerei.web.id from exceeding 30 req/min limit
+// Uses Memory Cache + SWR + In-flight Deduplication + Outgoing Request Throttler
 
-export interface RateLimitResult {
-  allowed: boolean;
-  limit: number;
-  remaining: number;
-  resetTime: number; // timestamp in ms
-  warningCount: number;
-  isBanned: boolean;
-  message?: string;
+interface CacheEntry<T> {
+  data: T;
+  timestamp: number;
+  ttl: number;
 }
 
-interface ClientRecord {
-  timestamps: number[];
-  warningCount: number;
-  isBanned: boolean;
-  lastViolation?: number;
+const cacheStore = new Map<string, CacheEntry<any>>();
+const inFlightRequests = new Map<string, Promise<any>>();
+
+// Outgoing rate limit tracker (max 20 requests per 60s to stay safely below 30)
+const MAX_OUTGOING_PER_MINUTE = 20;
+const OUTGOING_WINDOW_MS = 60 * 1000;
+const outgoingTimestamps: number[] = [];
+
+// Determine TTL based on endpoint type
+export function getEndpointTTL(endpoint: string): number {
+  const ep = endpoint.toLowerCase();
+  if (ep.includes('/genres') || ep.includes('/formats') || ep.includes('/types')) {
+    return 24 * 60 * 60 * 1000; // 24 hours
+  }
+  if (ep.includes('/read/')) {
+    return 2 * 60 * 60 * 1000; // 2 hours (chapter images are static)
+  }
+  if (ep.includes('/detail/') || ep.includes('/chapters/')) {
+    return 15 * 60 * 1000; // 15 minutes
+  }
+  if (ep.includes('/search/')) {
+    return 5 * 60 * 1000; // 5 minutes
+  }
+  // Default for home, slider, latest, popular, recommended
+  return 5 * 60 * 1000; // 5 minutes
 }
 
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute window
-const MAX_REQUESTS_PER_WINDOW = 30; // 30 requests per minute
-const MAX_WARNINGS_BEFORE_BAN = 3; // 3 warnings allowed, 4th violation is permanent ban
-
-// In-memory global store for active runtime
-const globalClients = new Map<string, ClientRecord>();
-
-// Clean up stale entries every 5 minutes
-if (typeof setInterval !== 'undefined') {
-  setInterval(() => {
-    const now = Date.now();
-    globalClients.forEach((record, key) => {
-      if (record.isBanned) return;
-      record.timestamps = record.timestamps.filter((t: number) => now - t < RATE_LIMIT_WINDOW_MS);
-      if (record.timestamps.length === 0 && (!record.lastViolation || now - record.lastViolation > 3600000)) {
-        globalClients.delete(key);
-      }
-    });
-  }, 5 * 60 * 1000);
-}
-
-export function getClientIdentifier(req: Request): string {
-  const headers = req.headers;
-  const cfIp = headers.get('cf-connecting-ip');
-  const xRealIp = headers.get('x-real-ip');
-  const xForwardedFor = headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const userAgent = headers.get('user-agent') || 'unknown';
-
-  // Fallback to localhost identifier if running locally
-  const ip = cfIp || xRealIp || xForwardedFor || '127.0.0.1';
-  return `${ip}::${userAgent.slice(0, 50)}`;
-}
-
-export function checkRateLimit(identifier: string): RateLimitResult {
+// Outgoing request queue limiter
+async function throttleOutgoingRequest(): Promise<void> {
   const now = Date.now();
-  let record = globalClients.get(identifier);
-
-  if (!record) {
-    record = {
-      timestamps: [],
-      warningCount: 0,
-      isBanned: false,
-    };
-    globalClients.set(identifier, record);
+  
+  // Clean up timestamps older than 60s
+  while (outgoingTimestamps.length > 0 && now - outgoingTimestamps[0] > OUTGOING_WINDOW_MS) {
+    outgoingTimestamps.shift();
   }
 
-  // If already banned permanently
-  if (record.isBanned) {
-    return {
-      allowed: false,
-      limit: MAX_REQUESTS_PER_WINDOW,
-      remaining: 0,
-      resetTime: now + RATE_LIMIT_WINDOW_MS,
-      warningCount: MAX_WARNINGS_BEFORE_BAN + 1,
-      isBanned: true,
-      message: 'Akses Anda telah di-BAN PERMANEN karena melanggar batas Rate Limit lebih dari 3 kali.',
-    };
+  // If we reached limit, wait until oldest request expires from window
+  if (outgoingTimestamps.length >= MAX_OUTGOING_PER_MINUTE) {
+    const oldest = outgoingTimestamps[0];
+    const waitTime = Math.max(500, OUTGOING_WINDOW_MS - (now - oldest) + 200);
+    await new Promise((resolve) => setTimeout(resolve, waitTime));
+    return throttleOutgoingRequest();
   }
 
-  // Filter timestamps within sliding window
-  record.timestamps = record.timestamps.filter(t => now - t < RATE_LIMIT_WINDOW_MS);
+  outgoingTimestamps.push(Date.now());
+}
 
-  // Check if limit exceeded
-  if (record.timestamps.length >= MAX_REQUESTS_PER_WINDOW) {
-    // Only increment warning if last violation was not in the same 5 seconds to avoid multi-strike from 1 burst
-    if (!record.lastViolation || now - record.lastViolation > 5000) {
-      record.warningCount += 1;
-      record.lastViolation = now;
+/**
+ * Cached & Throttled Fetcher for Shinigami Upstream API
+ */
+export async function safeFetchShinigami<T>(url: string, ttlMs?: number): Promise<T> {
+  const now = Date.now();
+  const ttl = ttlMs ?? getEndpointTTL(url);
+  const cacheKey = url;
 
-      if (record.warningCount > MAX_WARNINGS_BEFORE_BAN) {
-        record.isBanned = true;
-      }
+  // 1. Check in-memory cache
+  const cached = cacheStore.get(cacheKey);
+  if (cached) {
+    const isExpired = now - cached.timestamp > cached.ttl;
+    if (!isExpired) {
+      // Fresh cache hit!
+      return cached.data as T;
     }
-
-    const resetTime = (record.timestamps[0] || now) + RATE_LIMIT_WINDOW_MS;
-
-    return {
-      allowed: false,
-      limit: MAX_REQUESTS_PER_WINDOW,
-      remaining: 0,
-      resetTime,
-      warningCount: record.warningCount,
-      isBanned: record.isBanned,
-      message: record.isBanned
-        ? 'Akses Anda telah di-BAN PERMANEN karena melanggar batas Rate Limit lebih dari 3 kali.'
-        : `Rate limit terlampaui (Maksimal 30 request/menit). Anda mendapatkan Peringatan ${record.warningCount} dari 3.`,
-    };
+    // Stale cache exists: trigger background revalidation and return stale data immediately!
+    revalidateInBackground(url, ttl);
+    return cached.data as T;
   }
 
-  // Record this request
-  record.timestamps.push(now);
+  // 2. Check if identical request is currently in-flight (deduplication)
+  if (inFlightRequests.has(cacheKey)) {
+    return inFlightRequests.get(cacheKey) as Promise<T>;
+  }
 
-  const remaining = Math.max(0, MAX_REQUESTS_PER_WINDOW - record.timestamps.length);
-  const resetTime = (record.timestamps[0] || now) + RATE_LIMIT_WINDOW_MS;
+  // 3. Execute new network request with rate throttling
+  const fetchPromise = (async () => {
+    try {
+      await throttleOutgoingRequest();
 
-  return {
-    allowed: true,
-    limit: MAX_REQUESTS_PER_WINDOW,
-    remaining,
-    resetTime,
-    warningCount: record.warningCount,
-    isBanned: false,
-  };
+      const res = await fetch(url, {
+        headers: {
+          'Accept': 'application/json, text/plain, */*',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+      });
+
+      if (!res.ok) {
+        // If 429 Too Many Requests from upstream, check if existing cache entry exists
+        const fallback = cacheStore.get(cacheKey);
+        if (fallback?.data) {
+          console.warn(`Upstream returned ${res.status}, serving stale cache for ${url}`);
+          return fallback.data as T;
+        }
+        throw new Error(`Upstream API status ${res.status}: ${res.statusText}`);
+      }
+
+      const data = await res.json();
+      
+      // Save to cache
+      cacheStore.set(cacheKey, {
+        data,
+        timestamp: Date.now(),
+        ttl,
+      });
+
+      return data as T;
+    } catch (error) {
+      const fallback = cacheStore.get(cacheKey);
+      if (fallback?.data) {
+        console.warn(`Fetch failed, returning fallback cache for ${url}`);
+        return fallback.data as T;
+      }
+      throw error;
+    } finally {
+      inFlightRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightRequests.set(cacheKey, fetchPromise);
+  return fetchPromise;
+}
+
+// Background revalidation for Stale-While-Revalidate
+async function revalidateInBackground(url: string, ttl: number) {
+  if (inFlightRequests.has(url)) return;
+  try {
+    const fetchPromise = (async () => {
+      try {
+        await throttleOutgoingRequest();
+        const res = await fetch(url, {
+          headers: {
+            'Accept': 'application/json, text/plain, */*',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+          },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          cacheStore.set(url, {
+            data,
+            timestamp: Date.now(),
+            ttl,
+          });
+        }
+      } catch (e) {
+        // Ignore background errors
+      } finally {
+        inFlightRequests.delete(url);
+      }
+    })();
+    inFlightRequests.set(url, fetchPromise);
+  } catch (e) {}
 }

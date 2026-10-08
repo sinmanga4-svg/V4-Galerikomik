@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { safeFetchShinigami } from '@/lib/ratelimit';
 
 const SHINIGAMI_BASE = 'https://www.sankavollerei.web.id/comic/shinigami';
 
@@ -11,25 +12,11 @@ export async function GET(
     const { search } = new URL(request.url);
     const targetUrl = `${SHINIGAMI_BASE}/${subPath}${search}`;
 
-    const res = await fetch(targetUrl, {
-      cache: 'no-store',
-      headers: {
-        'Accept': 'application/json, text/plain, */*',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-      },
-    });
+    const data = await safeFetchShinigami<any>(targetUrl);
 
-    if (!res.ok) {
-      return NextResponse.json(
-        { error: `Shinigami API responded with status ${res.status}` },
-        { status: res.status }
-      );
-    }
-
-    const data = await res.json();
     return NextResponse.json(data, {
       headers: {
-        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
       },
     });
   } catch (err: any) {
